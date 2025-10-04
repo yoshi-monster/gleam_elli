@@ -121,7 +121,7 @@ fn get_string(
 ) -> Result(String, List(DecodeError)) {
   dict.get(report, key)
   |> result.map_error(fn(_) { [] })
-  |> result.then(decode.run(_, decode.string))
+  |> result.try(decode.run(_, decode.string))
 }
 
 fn list_length(
@@ -130,7 +130,7 @@ fn list_length(
 ) -> Result(Int, List(DecodeError)) {
   dict.get(report, key)
   |> result.map_error(fn(_) { [] })
-  |> result.then(decode.run(_, decode.list(decode.dynamic)))
+  |> result.try(decode.run(_, decode.list(decode.dynamic)))
   |> result.map(list.length)
 }
 
@@ -142,11 +142,11 @@ fn get_method(
   |> result.map_error(fn(_) { [] })
   // This only covers the methods we use in the tests,
   // notably not the binaries we get for unknown methods.
-  |> result.then(atom.from_dynamic)
+  |> result.try(decode.run(_, atom.decoder()))
 }
 
 // a convenience wrapper for the test comparisons
 fn atom_from_string(s: String) -> Result(Atom, List(DecodeError)) {
-  atom.from_string(s)
+  atom.get(s)
   |> result.map_error(fn(_) { [] })
 }

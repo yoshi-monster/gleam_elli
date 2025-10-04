@@ -136,7 +136,7 @@ pub fn start(
 ) -> Result(Pid, Dynamic) {
   [
     Port(number),
-    Callback(atom.create_from_string("gleam_elli_native")),
+    Callback(atom.create("gleam_elli_native")),
     CallbackArgs(service_to_elli_handler(service)),
   ]
   |> erl_start_link
