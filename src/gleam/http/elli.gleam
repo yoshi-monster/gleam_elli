@@ -12,9 +12,9 @@ import gleam/pair
 import gleam/result
 import gleam/string
 
-type ElliRequest
+pub type ElliRequest
 
-type ElliResponse =
+pub type ElliResponse =
   #(Int, List(http.Header), BytesTree)
 
 type StartLinkOption {
@@ -66,20 +66,6 @@ fn get_scheme(req) -> http.Scheme {
     _ -> http.Http
   }
 }
-
-// pub fn method_from_dynamic(
-//   value: Dynamic,
-// ) -> Result(Method, List(decode.DecodeError)) {
-//   case do_method_from_dynamic(value) {
-//     Ok(method) -> Ok(method)
-//     Error(_) ->
-//       Error([decode.DecodeError("HTTP method", dynamic.classify(value), [])])
-//   }
-// }
-
-// @target(erlang)
-// @external(erlang, "gleam_http_native", "decode_method")
-// fn do_method_from_dynamic(a: Dynamic) -> Result(ElliMethod, nil)
 
 @external(erlang, "elli_request", "query_str")
 fn get_query(a: ElliRequest) -> String
