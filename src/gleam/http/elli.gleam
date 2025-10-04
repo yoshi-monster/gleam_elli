@@ -102,26 +102,32 @@ fn convert_header_to_lowercase(header: http.Header) -> http.Header {
   pair.map_first(header, fn(key) { string.lowercase(key) })
 }
 
+pub fn middleware(
+  req: ElliRequest,
+  next: fn(Request(BitArray)) -> Response(BytesTree),
+) -> ElliResponse {
+  let gleam_request =
+    Request(
+      scheme: get_scheme(req),
+      method: get_method(req),
+      host: get_host(req),
+      port: get_port(req),
+      path: get_path(req),
+      query: option.Some(get_query(req)),
+      headers: get_headers(req)
+        |> list.map(convert_header_to_lowercase),
+      body: get_body(req),
+    )
+
+  let Response(status, headers, body) = next(gleam_request)
+
+  #(status, headers, body)
+}
+
 fn service_to_elli_handler(
   service: fn(Request(BitArray)) -> Response(BytesTree),
 ) -> fn(ElliRequest) -> ElliResponse {
-  fn(req) {
-    let resp =
-      Request(
-        scheme: get_scheme(req),
-        method: get_method(req),
-        host: get_host(req),
-        port: get_port(req),
-        path: get_path(req),
-        query: option.Some(get_query(req)),
-        headers: get_headers(req)
-          |> list.map(convert_header_to_lowercase),
-        body: get_body(req),
-      )
-      |> service
-    let Response(status, headers, body) = resp
-    #(status, headers, body)
-  }
+  middleware(_, service)
 }
 
 /// Start a new Elli web server process which runs concurrently to the current
